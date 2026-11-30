@@ -227,11 +227,15 @@ Result<std::unordered_map<std::string, std::string>> BootconfigArgsFromConfig(
   // TODO: b/430308370 - Remove once the guest HAL is gone.
   bootconfig_args["androidboot.enable_confirmationui"] = "0";
 
-  if (instance.audiocontrol_server_port()) {
+  if (instance.audiocontrol_server_port() > 0) {
     bootconfig_args["androidboot.vendor.audiocontrol.server.cid"] =
         std::to_string(instance.vsock_guest_cid());
     bootconfig_args["androidboot.vendor.audiocontrol.server.port"] =
         std::to_string(instance.audiocontrol_server_port());
+    if (instance.enable_car_audiocontrol_proxy()) {
+      bootconfig_args["androidboot.vendor.audiocontrol.server.enabled"] =
+          "true";
+    }
   }
 
   if (!instance.enable_audio()) {
