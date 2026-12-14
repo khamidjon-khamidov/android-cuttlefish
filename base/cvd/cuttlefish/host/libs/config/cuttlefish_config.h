@@ -286,7 +286,7 @@ class CuttlefishConfig {
     int qemu_vnc_server_port() const;
     // Port number to connect to the tombstone receiver on the host
     int tombstone_receiver_port() const;
-    // Port number to connect to the audiocontrol server on the guest
+    // Port number to connect to the audiocontrol server on the host
     int audiocontrol_server_port() const;
     // Port number to connect to the adb server on the host
     int adb_host_port() const;

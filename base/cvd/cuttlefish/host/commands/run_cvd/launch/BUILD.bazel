@@ -48,6 +48,7 @@ cf_cc_library(
     srcs = ["car_audiocontrol_proxy.cpp"],
     hdrs = ["car_audiocontrol_proxy.h"],
     deps = [
+        "//cuttlefish/common/libs/fs:fd",
         "//cuttlefish/files:file_exists",
         "//cuttlefish/host/commands/run_cvd/launch:grpc_socket_creator",
         "//cuttlefish/host/libs/config:cuttlefish_config",
