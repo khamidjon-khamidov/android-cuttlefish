@@ -64,6 +64,7 @@ package_files(
         "bin/adb": "//adb:adb",
         "bin/adb_connector": "//cuttlefish/host/frontend/adb_connector",
         "bin/assemble_cvd": "//cuttlefish/host/commands/assemble_cvd",
+        "bin/car_audiocontrol_proxy": "//cuttlefish/host/commands/car_audiocontrol_proxy",
         "bin/avbtool.py": "@avb//:avbtool.py",
         "bin/broccolini": "//build_external/crosvm:broccolini_bin_opt",
         "bin/casimir_control_server": "//cuttlefish/host/commands/casimir_control_server",

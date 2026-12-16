@@ -47,6 +47,7 @@ sandbox2::PolicyBuilder RunCvdPolicy(const HostInfo& host) {
       .AddFile(host.cuttlefish_config_path)
       .AddFile("/dev/null", /* is_ro= */ false)
       .AddFileAt(sandboxer_proxy, host.HostToolExe("adb_connector"))
+      .AddFileAt(sandboxer_proxy, host.HostToolExe("car_audiocontrol_proxy"))
       .AddFileAt(sandboxer_proxy, host.HostToolExe("casimir_control_server"))
       .AddFileAt(sandboxer_proxy, host.HostToolExe("cf_vhost_user_input"))
       .AddFileAt(sandboxer_proxy, host.HostToolExe("control_env_proxy_server"))

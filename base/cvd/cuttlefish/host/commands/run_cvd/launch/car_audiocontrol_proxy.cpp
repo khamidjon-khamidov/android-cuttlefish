@@ -55,6 +55,9 @@ Result<std::optional<MonitorCommand>> CarAudioControlProxy(
           .AddParameter("--grpc_uds_path=",
                         grpc_socket.CreateGrpcSocket("CarAudioControlProxy"))
           .AddParameter("--server_fd=", std::move(socket));
+  if (!instance.vhost_user_vsock()) {
+    command.AddParameter("--vsock_guest_cid=", instance.vsock_guest_cid());
+  }
   return MonitorCommand(std::move(command), /*is_critical=*/false);
 }
 

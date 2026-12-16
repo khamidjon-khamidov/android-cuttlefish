@@ -68,6 +68,7 @@ cf_cc_library(
         "//cuttlefish/host/commands/process_sandboxer/policies:assemble_cvd",
         "//cuttlefish/host/commands/process_sandboxer/policies:avbtool",
         "//cuttlefish/host/commands/process_sandboxer/policies:baseline",
+        "//cuttlefish/host/commands/process_sandboxer/policies:car_audiocontrol_proxy",
         "//cuttlefish/host/commands/process_sandboxer/policies:casimir",
         "//cuttlefish/host/commands/process_sandboxer/policies:casimir_control_server",
         "//cuttlefish/host/commands/process_sandboxer/policies:cf_vhost_user_input",

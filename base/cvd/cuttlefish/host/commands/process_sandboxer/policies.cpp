@@ -109,6 +109,8 @@ std::unique_ptr<sandbox2::Policy> PolicyForExecutable(
   builders[host.HostToolExe("adb_connector")] = AdbConnectorPolicy;
   builders[host.HostToolExe("assemble_cvd")] = AssembleCvdPolicy;
   builders[host.HostToolExe("avbtool")] = AvbToolPolicy;
+  builders[host.HostToolExe("car_audiocontrol_proxy")] =
+      CarAudioControlProxyPolicy;
   builders[host.HostToolExe("casimir")] = CasimirPolicy;
   builders[host.HostToolExe("cf_vhost_user_input")] = CfVhostUserInput;
   builders[host.HostToolExe("casimir_control_server")] =
