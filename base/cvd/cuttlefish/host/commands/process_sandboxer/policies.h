@@ -51,6 +51,7 @@ sandbox2::PolicyBuilder BaselinePolicy(const HostInfo&, absl::string_view exe);
 sandbox2::PolicyBuilder AdbConnectorPolicy(const HostInfo&);
 sandbox2::PolicyBuilder AssembleCvdPolicy(const HostInfo&);
 sandbox2::PolicyBuilder AvbToolPolicy(const HostInfo&);
+sandbox2::PolicyBuilder CarAudioControlProxyPolicy(const HostInfo&);
 sandbox2::PolicyBuilder CasimirPolicy(const HostInfo&);
 sandbox2::PolicyBuilder CfVhostUserInput(const HostInfo&);
 sandbox2::PolicyBuilder CasimirControlServerPolicy(const HostInfo&);

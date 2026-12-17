@@ -1,0 +1,170 @@
+// Copyright (C) 2026 The Android Open Source Project
+//
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//      http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+
+syntax = "proto3";
+
+package caraudiocontrol;
+
+service CarAudioControlService {
+  rpc RequestFocus(RequestFocusRequest) returns (FocusResponse);
+  rpc AbandonFocus(AbandonFocusRequest) returns (FocusResponse);
+  rpc GetState(GetStateRequest) returns (AudioControlState);
+  rpc StreamFocusChanges(StreamFocusChangesRequest) returns (stream FocusChange);
+  rpc SendGainCallback(GainCallbackRequest) returns (CallbackResponse);
+  rpc SendPortsCallback(PortsCallbackRequest) returns (CallbackResponse);
+}
+
+enum AudioUsage {
+  USAGE_UNKNOWN = 0;
+  USAGE_MEDIA = 1;
+  USAGE_VOICE_COMMUNICATION = 2;
+  USAGE_VOICE_COMMUNICATION_SIGNALLING = 3;
+  USAGE_ALARM = 4;
+  USAGE_NOTIFICATION = 5;
+  USAGE_NOTIFICATION_TELEPHONY_RINGTONE = 6;
+  USAGE_NOTIFICATION_EVENT = 10;
+  USAGE_ASSISTANCE_ACCESSIBILITY = 11;
+  USAGE_ASSISTANCE_NAVIGATION_GUIDANCE = 12;
+  USAGE_ASSISTANCE_SONIFICATION = 13;
+  USAGE_GAME = 14;
+  USAGE_ASSISTANT = 16;
+  USAGE_CALL_ASSISTANT = 17;
+  USAGE_EMERGENCY = 1000;
+  USAGE_SAFETY = 1001;
+  USAGE_VEHICLE_STATUS = 1002;
+  USAGE_ANNOUNCEMENT = 1003;
+}
+
+enum AudioContentType {
+  CONTENT_TYPE_UNKNOWN = 0;
+  CONTENT_TYPE_SPEECH = 1;
+  CONTENT_TYPE_MUSIC = 2;
+  CONTENT_TYPE_MOVIE = 3;
+  CONTENT_TYPE_SONIFICATION = 4;
+}
+
+enum AudioFocusChange {
+  FOCUS_NONE = 0;
+  FOCUS_GAIN = 1;
+  FOCUS_GAIN_TRANSIENT = 2;
+  FOCUS_GAIN_TRANSIENT_MAY_DUCK = 3;
+  FOCUS_GAIN_TRANSIENT_EXCLUSIVE = 4;
+  FOCUS_LOSS = -1;
+  FOCUS_LOSS_TRANSIENT = -2;
+  FOCUS_LOSS_TRANSIENT_CAN_DUCK = -3;
+}
+
+enum AudioGainReason {
+  REASON_UNSPECIFIED = 0;
+  REASON_FORCED_MASTER_MUTE = 1;
+  REASON_REMOTE_MUTE = 2;
+  REASON_TCU_MUTE = 4;
+  REASON_ADAS_DUCKING = 8;
+  REASON_NAV_DUCKING = 16;
+  REASON_PROJECTION_DUCKING = 32;
+  REASON_THERMAL_LIMITATION = 64;
+  REASON_SUSPEND_EXIT_VOL_LIMITATION = 128;
+  REASON_EXTERNAL_AMP_VOL_FEEDBACK = 256;
+  REASON_OTHER = -2147483648;
+}
+
+message FocusIdentity {
+  int32 zone_id = 1;
+  AudioUsage usage = 2;
+  AudioContentType content_type = 3;
+  string tags = 4;
+}
+
+message RequestFocusRequest {
+  FocusIdentity identity = 1;
+  AudioFocusChange focus_gain = 2;
+  int32 timeout_ms = 3;
+}
+
+message AbandonFocusRequest {
+  FocusIdentity identity = 1;
+  int32 timeout_ms = 2;
+}
+
+message GetStateRequest {
+  int32 timeout_ms = 1;
+}
+
+message StreamFocusChangesRequest {}
+
+message FocusResponse {
+  enum Status {
+    STATUS_UNSPECIFIED = 0;
+    GRANTED = 1;
+    LOSS = 2;
+    REJECTED = 3;
+    TIMEOUT = 4;
+    UNAVAILABLE = 5;
+  }
+  Status status = 1;
+  AudioFocusChange focus_change = 2;
+  string reason = 3;
+}
+
+message FocusChange {
+  FocusIdentity identity = 1;
+  AudioFocusChange focus_change = 2;
+}
+
+message AudioControlState {
+  bool connected = 1;
+  bool focus_listener_registered = 2;
+  bool gain_callback_registered = 3;
+  bool module_callback_registered = 4;
+  repeated FocusChange entries = 5;
+}
+
+message DeviceGainEntry {
+  string device_address = 1;
+  int32 gain_index = 2;
+}
+
+message GainCallbackRequest {
+  int32 zone_id = 1;
+  repeated AudioGainReason reasons = 2;
+  repeated DeviceGainEntry gains = 3;
+  int32 timeout_ms = 4;
+}
+
+message AudioPortGainSpec {
+  int32 id = 1;
+  string name = 2;
+  string bus_address = 3;
+  int32 min_mb = 4;
+  int32 max_mb = 5;
+  int32 default_mb = 6;
+  int32 step_mb = 7;
+}
+
+message PortsCallbackRequest {
+  repeated AudioPortGainSpec ports = 1;
+  int32 timeout_ms = 2;
+}
+
+message CallbackResponse {
+  enum Status {
+    STATUS_UNSPECIFIED = 0;
+    OK = 1;
+    REJECTED = 2;
+    TIMEOUT = 3;
+    UNAVAILABLE = 4;
+  }
+  Status status = 1;
+  string reason = 2;
+}

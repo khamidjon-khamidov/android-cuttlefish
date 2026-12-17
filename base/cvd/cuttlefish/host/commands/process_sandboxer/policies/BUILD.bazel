@@ -66,6 +66,19 @@ cf_cc_library(
 )
 
 cf_cc_library(
+    name = "car_audiocontrol_proxy",
+    srcs = ["car_audiocontrol_proxy.cpp"],
+    copts = COPTS + ALLOW_C,
+    include_cleaner_enabled = False,
+    deps = [
+        "//cuttlefish/host/commands/process_sandboxer:policies_header",
+        "@sandboxed_api//sandboxed_api/sandbox2",
+        "@sandboxed_api//sandboxed_api/sandbox2/util:bpf_helper",
+    ],
+    alwayslink = True,
+)
+
+cf_cc_library(
     name = "casimir",
     srcs = ["casimir.cpp"],
     copts = COPTS + ALLOW_C,

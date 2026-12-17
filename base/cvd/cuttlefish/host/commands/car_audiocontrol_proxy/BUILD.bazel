@@ -1,0 +1,107 @@
+load("@grpc//bazel:cc_grpc_library.bzl", "cc_grpc_library")
+load("@protobuf//bazel:cc_proto_library.bzl", "cc_proto_library")
+load("@protobuf//bazel:proto_library.bzl", "proto_library")
+load("//cuttlefish/bazel:rules.bzl", "cf_cc_binary", "cf_cc_library", "cf_cc_test")
+
+package(
+    default_visibility = ["//:android_cuttlefish"],
+)
+
+proto_library(
+    name = "car_audiocontrol_wire_proto",
+    srcs = ["car_audiocontrol_wire.proto"],
+)
+
+cc_proto_library(
+    name = "car_audiocontrol_wire_cc_proto",
+    deps = [":car_audiocontrol_wire_proto"],
+)
+
+proto_library(
+    name = "car_audiocontrol_proto",
+    srcs = ["car_audiocontrol.proto"],
+)
+
+cc_proto_library(
+    name = "car_audiocontrol_cc_proto",
+    deps = [":car_audiocontrol_proto"],
+)
+
+cc_grpc_library(
+    name = "car_audiocontrol_cc_grpc",
+    srcs = [":car_audiocontrol_proto"],
+    grpc_only = True,
+    deps = [
+        ":car_audiocontrol_cc_proto",
+        "@grpc//:grpc++",
+    ],
+)
+
+cf_cc_library(
+    name = "car_audiocontrol_proxy_lib",
+    srcs = [
+        "car_audiocontrol_proxy.cpp",
+    ],
+    hdrs = [
+        "car_audiocontrol_proxy.h",
+    ],
+    deps = [
+        ":car_audiocontrol_cc_grpc",
+        ":car_audiocontrol_cc_proto",
+        ":car_audiocontrol_wire_cc_proto",
+        "//cuttlefish/common/libs/fs",
+        "//cuttlefish/common/libs/fs:fd",
+        "//cuttlefish/result:result_type",
+        "@abseil-cpp//absl/log",
+        "@grpc//:grpc++",
+    ],
+)
+
+cf_cc_test(
+    name = "car_audiocontrol_proxy_test",
+    srcs = [
+        "car_audiocontrol_proxy_test.cpp",
+    ],
+    deps = [
+        ":car_audiocontrol_cc_grpc",
+        ":car_audiocontrol_cc_proto",
+        ":car_audiocontrol_proxy_lib",
+        ":car_audiocontrol_wire_cc_proto",
+        "//cuttlefish/common/libs/fs",
+        "@grpc//:grpc++",
+    ],
+)
+
+cf_cc_binary(
+    name = "car_audiocontrol_proxy",
+    srcs = [
+        "main.cpp",
+    ],
+    dynamic_deps = select({
+        "//:shared_libs_enabled": [
+            "//:absl_shared",
+            "//:boringssl_shared",
+            "//:fmt_shared",
+            "//:grpc_protobuf_shared",
+            "//:jsoncpp_shared",
+            "//cuttlefish/common/libs/fs:fs_shared",
+            "//cuttlefish/common/libs/utils:files_shared",
+            "//cuttlefish/host/libs/config:cuttlefish_config_shared",
+            "//cuttlefish/result:result_shared",
+        ],
+        "//conditions:default": [],
+    }),
+    deps = [
+        ":car_audiocontrol_proxy_lib",
+        "//cuttlefish/common/libs/fs",
+        "//cuttlefish/common/libs/utils:files",
+        "//cuttlefish/flag_parser",
+        "//cuttlefish/flag_parser:shared_fd_flag",
+        "//cuttlefish/host/libs/config:logging",
+        "//cuttlefish/result:expect",
+        "//cuttlefish/result:result_type",
+        "@abseil-cpp//absl/log",
+        "@grpc//:grpc++",
+        "@grpc//:grpc++_reflection",
+    ],
+)
